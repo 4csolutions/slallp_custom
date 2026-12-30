@@ -59,11 +59,19 @@ def ensure_slallp_customizations():
 				"property_type": ptype,
 			})
 
-	# Add Book Subject to Operations Sidebar if present
+	# Remove Book Subject from Operations Sidebar if present
 	if frappe.db.exists("Sidebar", "Operations"):
-		sb = frappe.get_doc("Sidebar", "Operations")
-		if not any(it.link_to == "Book Subject" for it in sb.items):
-			sb.append("items", {
+		ops_sb = frappe.get_doc("Sidebar", "Operations")
+		orig_len = len(ops_sb.items)
+		ops_sb.items = [it for it in ops_sb.items if it.link_to != "Book Subject"]
+		if len(ops_sb.items) != orig_len:
+			ops_sb.save(ignore_permissions=True)
+
+	# Add Book Subject to Law Library Sidebar if present
+	if frappe.db.exists("Sidebar", "Law Library"):
+		lib_sb = frappe.get_doc("Sidebar", "Law Library")
+		if not any(it.link_to == "Book Subject" for it in lib_sb.items):
+			lib_sb.append("items", {
 				"label": "Book Subject",
 				"link_to": "Book Subject",
 				"link_type": "DocType",
@@ -71,7 +79,7 @@ def ensure_slallp_customizations():
 				"icon": "book",
 				"collapsible": 1,
 			})
-			sb.save(ignore_permissions=True)
+			lib_sb.save(ignore_permissions=True)
 
 	frappe.db.commit()
 	frappe.clear_cache()
