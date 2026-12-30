@@ -167,6 +167,15 @@ app_license = "mit"
 # 	}
 # }
 
+after_migrate = ["slallp_custom.setup.ensure_slallp_customizations"]
+
+doc_events = {
+	"Book": {
+		"before_insert": "slallp_custom.book_hooks.prepare_book_naming",
+		"validate": "slallp_custom.book_hooks.prepare_book_naming",
+	}
+}
+
 # Scheduled Tasks
 # ---------------
 
